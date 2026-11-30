@@ -22,26 +22,13 @@ Raspberry pi Pico 3
 Inteligência Artificial
     │
     ▼
+Sensor de proximidade (verifica colisão)
+    │
+    ▼
 Resposta do sistema nos motores das rodas
-    │
-    ▼
-Transmissão Óptica
-    │
-    ▼
-LED (Fotodetector)
-    │
-    ▼
-Amplificador
-    │
-    ▼
-Raspberry Pi Pico
-    │
-    ▼
-Filtro passa-baixas
-    │
-    ▼
-Saída de Áudio
+
 ```
+Opção 2
 Componentes Utilizados
 Computador
 Raspberry Pi Pico
