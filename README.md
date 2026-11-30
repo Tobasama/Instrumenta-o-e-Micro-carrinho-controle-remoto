@@ -1,4 +1,4 @@
-# Instrumenta-o-e-Micro-carrinho-controle-remoto
+# Instrumentação-e-Micro-carrinho-controle-remoto
 Projeto desenvolvido para a disciplina ECA409 e ECA407.
 
 Instituição: Instituto Mauá de Tecnologia.
