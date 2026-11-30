@@ -51,7 +51,7 @@ Resposta do sistema nos motores das rodas
 <img width="211" height="204" alt="image" src="https://github.com/user-attachments/assets/ed0c228e-058a-49b1-8816-8157d1fce5a7" />
 
 
-##Principio de funcionamento 
+## Principio de funcionamento 
 
 Captura de imagem: a câmera frontal registra imagens da pista em tempo real.
 
@@ -65,11 +65,11 @@ Execução dos comandos: o microcontrolador recebe as instruções e controla os
 
 Realimentação: a câmera captura novas imagens, permitindo que o sistema atualize suas decisões continuamente.
 
-##Possíveis Melhorias
+## Possíveis Melhorias
 Aplicação da camera em lugares mais escuros.
 aceleração e desaceleração.
 
-##Link para a apresentação
+## Link para a apresentação
 
 Autores
 Pethros Tsiloufas 21.01351-9
