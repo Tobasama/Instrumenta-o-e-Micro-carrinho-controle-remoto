@@ -66,8 +66,10 @@ Execução dos comandos: o microcontrolador recebe as instruções e controla os
 Realimentação: a câmera captura novas imagens, permitindo que o sistema atualize suas decisões continuamente.
 
 ## Possíveis Melhorias
+
 Aplicação da camera em lugares mais escuros.
-aceleração e desaceleração.
+
+aceleração e desaceleração do carrinho.
 
 ## Link para a apresentação
 
