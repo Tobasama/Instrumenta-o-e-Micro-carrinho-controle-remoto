@@ -3,25 +3,26 @@ Projeto desenvolvido para a disciplina ECA409 e ECA407.
 
 Instituição: Instituto Mauá de Tecnologia.
 
-Descrição
-Este projeto consiste em um sistema de comunicação óptica capaz de transmitir um sinal de áudio utilizando um feixe laser. Uma música reproduzida em um computador é convertida em um sinal elétrico, amplificada e utilizada para modular a intensidade luminosa de um laser. No receptor, um LED é utilizado como fotodetector, convertendo novamente as variações da luz em um sinal elétrico. Após uma segunda etapa de amplificação, o sinal é enviado para um Raspberry Pi Pico, responsável pelo processamento e reprodução do áudio.
+Descrição:
+Este projeto consiste em um sistema de um carrinho que deve se mover baseado em um controle remoto ou na utilização de uma inteligência artificial que através de uma câmera consegue visualizar as faixas de uma pista projetada.  
 
 Objetivo
-Desenvolver um sistema capaz de transmitir áudio sem fio utilizando um feixe laser como meio de comunicação e reproduzir a música através do Raspberry Pi Pico.
+Desenvolver um carro capaz de seguir o caminho de uma pista autonomamente e ser manipulado através de um controle remoto, adicionalmente deve receber informações através de sensores para evitar colisões e leitura de consumo/carga da bateria.
 
 Funcionamento
 O sistema opera conforme o fluxo abaixo:
-
-Computador
+Opção 1:
+```
+Câmera
     │
     ▼
-Sinal de Áudio
+Raspberry pi Pico 3
     │
     ▼
-Amplificador
+Inteligência Artificial
     │
     ▼
-Laser
+Resposta do sistema nos motores das rodas
     │
     ▼
 Transmissão Óptica
@@ -40,6 +41,7 @@ Filtro passa-baixas
     │
     ▼
 Saída de Áudio
+```
 Componentes Utilizados
 Computador
 Raspberry Pi Pico
