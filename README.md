@@ -52,6 +52,7 @@ Resposta do sistema nos motores das rodas
 
 
 ##Principio de funcionamento 
+
 3. Etapas de Funcionamento
 
 Captura de imagem: a câmera frontal registra imagens da pista em tempo real.
