@@ -53,8 +53,6 @@ Resposta do sistema nos motores das rodas
 
 ##Principio de funcionamento 
 
-3. Etapas de Funcionamento
-
 Captura de imagem: a câmera frontal registra imagens da pista em tempo real.
 
 Processamento de imagem: a inteligência artificial analisa as imagens e identifica as bordas da pista.
@@ -67,13 +65,11 @@ Execução dos comandos: o microcontrolador recebe as instruções e controla os
 
 Realimentação: a câmera captura novas imagens, permitindo que o sistema atualize suas decisões continuamente.
 
-Possíveis Melhorias
-Utilização de fotodiodo em substituição ao LED receptor.
-Controle automático de ganho.
-Maior alcance da transmissão.
-image
-Link para a apresentação
-https://mauabr-my.sharepoint.com/:p:/r/personal/23_01209-9_maua_br/Documents/Documentos/Laser%20ppt.pptx?d=w85950283ec514298a94fb7b454f34cc0&csf=1&web=1&e=jyBJ3P
+##Possíveis Melhorias
+Aplicação da camera em lugares mais escuros.
+aceleração e desaceleração.
+
+##Link para a apresentação
 
 Autores
 Pethros Tsiloufas 21.01351-9
