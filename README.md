@@ -3,13 +3,13 @@ Projeto desenvolvido para a disciplina ECA409 e ECA407.
 
 Instituição: Instituto Mauá de Tecnologia.
 
-Descrição:
+## Descrição:
 Este projeto consiste em um sistema de um carrinho que deve se mover baseado em um controle remoto ou na utilização de uma inteligência artificial que através de uma câmera consegue visualizar as faixas de uma pista projetada.  
 
-Objetivo
+## Objetivo
 Desenvolver um carro capaz de seguir o caminho de uma pista autonomamente e ser manipulado através de um controle remoto, adicionalmente deve receber informações através de sensores para evitar colisões e leitura de consumo/carga da bateria.
 
-Funcionamento
+## Funcionamento
 O sistema opera conforme o fluxo abaixo:
 Opção 1:
 ```
@@ -28,7 +28,29 @@ Sensor de proximidade (verifica colisão)
 Resposta do sistema nos motores das rodas
 
 ```
-Opção 2
+Opção 2:
+```
+Câmera
+    │
+    ▼
+Raspberry pi Pico 3
+    │
+    ▼
+Controle Remoto
+    │
+    ▼
+Sensor de proximidade (verifica colisão)
+    │
+    ▼
+Resposta do sistema nos motores das rodas
+
+```
+
+## Lista de materiais
+
+<img width="211" height="204" alt="image" src="https://github.com/user-attachments/assets/ed0c228e-058a-49b1-8816-8157d1fce5a7" />
+
+
 Componentes Utilizados
 Computador
 Raspberry Pi Pico
