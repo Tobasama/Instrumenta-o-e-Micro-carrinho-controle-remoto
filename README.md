@@ -51,31 +51,20 @@ Resposta do sistema nos motores das rodas
 <img width="211" height="204" alt="image" src="https://github.com/user-attachments/assets/ed0c228e-058a-49b1-8816-8157d1fce5a7" />
 
 
-Componentes Utilizados
-Computador
-Raspberry Pi Pico
-Módulo Laser
-LED (utilizado como fotodetector)
-Circuito amplificador (transmissor)
-Circuito amplificador (receptor)
-Alto-falante
-Resistores
-Capacitores
-Protoboard
-Cabos de conexão
-Fonte de alimentação
-Princípio de Funcionamento
-O computador reproduz uma música.
-O sinal de áudio é amplificado.
-O laser recebe esse sinal e varia sua intensidade luminosa.
-O LED receptor detecta as variações de luz.
-O LED gera um pequeno sinal elétrico correspondente ao áudio.
-O sinal é amplificado.
-O Raspberry Pi Pico recebe o sinal e realiza sua modulação.
-O Sinal passa por um filtro passa-baixas.
-O Sinal se torna som.
-Resultados
-O sistema foi capaz de transmitir o sinal de áudio por comunicação óptica. A utilização do LED como receptor permitiu recuperar as informações enviadas pelo laser, sendo necessária uma etapa adicional de amplificação antes do processamento pelo Raspberry Pi Pico.
+##Principio de funcionamento 
+3. Etapas de Funcionamento
+
+Captura de imagem: a câmera frontal registra imagens da pista em tempo real.
+
+Processamento de imagem: a inteligência artificial analisa as imagens e identifica as bordas da pista.
+
+Identificação da trajetória: o algoritmo calcula a posição do veículo em relação ao centro do percurso.
+
+Tomada de decisão: a IA determina se o veículo deve virar para a direita, esquerda ou continuar em linha reta.
+
+Execução dos comandos: o microcontrolador recebe as instruções e controla os motores e a direção do carrinho.
+
+Realimentação: a câmera captura novas imagens, permitindo que o sistema atualize suas decisões continuamente.
 
 Possíveis Melhorias
 Utilização de fotodiodo em substituição ao LED receptor.
