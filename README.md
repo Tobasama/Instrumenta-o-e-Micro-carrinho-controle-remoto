@@ -4,7 +4,7 @@ Projeto desenvolvido para a disciplina ECA409 e ECA407.
 Instituição: Instituto Mauá de Tecnologia.
 
 ## Descrição:
-Este projeto consiste em um sistema de um carrinho que deve se mover baseado em um controle remoto ou na utilização de uma inteligência artificial que através de uma câmera consegue visualizar as faixas de uma pista projetada.  
+Este projeto consiste em um sistema de um carrinho que deve se mover baseado em um controle remoto ou na utilização de uma câmera consegue visualizar as faixas de uma pista projetada.  
 
 ## Objetivo
 Desenvolver um carro capaz de seguir o caminho de uma pista autonomamente e ser manipulado através de um controle remoto, adicionalmente deve receber informações através de sensores para evitar colisões e leitura de consumo/carga da bateria.
@@ -17,9 +17,6 @@ Câmera
     │
     ▼
 Raspberry pi Pico 3
-    │
-    ▼
-Inteligência Artificial
     │
     ▼
 Sensor de proximidade (verifica colisão)
@@ -55,15 +52,15 @@ Resposta do sistema nos motores das rodas
 
 ## Principio de funcionamento 
 
-Captura de imagem: a câmera frontal registra imagens da pista em tempo real.
+Captura de imagem: A câmera frontal registra imagens da pista em tempo real.
 
-Processamento de imagem: a inteligência artificial analisa as imagens e identifica as bordas da pista.
+Processamento de imagem: O pico analisa as imagens e identifica as bordas da pista.
 
-Identificação da trajetória: o algoritmo calcula a posição do veículo em relação ao centro do percurso.
+Identificação da trajetória: O algoritmo calcula a posição do veículo em relação ao centro do percurso.
 
-Tomada de decisão: a IA determina se o veículo deve virar para a direita, esquerda ou continuar em linha reta.
+Tomada de decisão: O sistema determina se o veículo deve virar para a direita, esquerda ou continuar em linha reta.
 
-Execução dos comandos: o microcontrolador recebe as instruções e controla os motores e a direção do carrinho.
+Execução dos comandos: O microcontrolador recebe as instruções e controla os motores e a direção do carrinho.
 
 Realimentação: a câmera captura novas imagens, permitindo que o sistema atualize suas decisões continuamente.
 
