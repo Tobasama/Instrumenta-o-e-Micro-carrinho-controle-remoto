@@ -71,6 +71,15 @@ Aplicação da camera em lugares mais escuros.
 
 aceleração e desaceleração do carrinho.
 
+
+## Diagramas
+
+<img width="778" height="252" alt="image" src="https://github.com/user-attachments/assets/b2b4183e-5afa-43d7-a02a-70c40be85944" />
+
+<img width="773" height="427" alt="image" src="https://github.com/user-attachments/assets/f5e2f5e6-7dce-471e-8b92-9c9c7f4f9dfa" />
+
+<img width="793" height="326" alt="image" src="https://github.com/user-attachments/assets/152304e9-8eee-44f2-bf8f-3f540024d60c" />
+
 ## Link para a apresentação
 
 Autores
