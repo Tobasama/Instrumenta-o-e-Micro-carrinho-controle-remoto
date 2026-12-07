@@ -1,0 +1,294 @@
+// Firmware final de referencia: Raspberry Pi Pico (RP2040) + FreeRTOS.
+// Mantem o protocolo usado por integrado_uma_borda_reserva.py.
+// UART0: GP0 TX, GP1 RX, 115200 bps.
+// Ponte H: IN1..IN4 = GP2..GP5; ENA/ENB = GP6/GP7.
+// Bateria: GP26 (ADC0), divisor 22k/10k (fator 3.2).
+// RTOS: motores/UART prioridade 3, periodo 1 ms;
+//       bateria prioridade 1, periodo 1000 ms;
+//       watchdog de comunicacao 400 ms dentro da tarefa de motores.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include "pico/stdlib.h"
+#include "hardware/uart.h"
+#include "hardware/adc.h"
+#include "hardware/pwm.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
+
+#define UART_ID uart0
+#define BAUD_RATE 115200
+#define UART_TX 0
+#define UART_RX 1
+
+#define IN1 2
+#define IN2 3
+#define IN3 4
+#define IN4 5
+#define ENA 6
+#define ENB 7
+#define ADC_PIN 26
+#define ADC_CANAL 0
+
+#define FATOR_DIVISOR 3.2f
+#define PWM_WRAP 999
+#define BUFFER_SIZE 40
+
+#define PRIORIDADE_MOTORES 3
+#define PRIORIDADE_BATERIA 1
+#define PERIODO_MOTORES_MS 1
+#define PERIODO_BATERIA_MS 1000
+#define TIMEOUT_MOVIMENTO_MS 400
+#define PAUSA_INVERSAO_MS 10
+
+// A tarefa de motores e a unica que altera os estados abaixo.
+static char linha[BUFFER_SIZE];
+static size_t indice_linha = 0;
+static bool descartar_linha = false;
+static bool pwm_configurado = false;
+static bool movimento_ativo = false;
+static char movimento = 'S';
+static char movimento_pendente = 'S';
+static TickType_t instante_liberacao = 0;
+static TickType_t ultimo_movimento_tick = 0;
+static int velocidade_esq = 0;
+static int velocidade_dir = 0;
+
+// Serializacao das respostas UART entre as duas tarefas.
+static SemaphoreHandle_t mutex_uart_tx = NULL;
+
+static void responder_uart(const char *mensagem) {
+    if (xSemaphoreTake(mutex_uart_tx, portMAX_DELAY) == pdTRUE) {
+        uart_puts(UART_ID, mensagem);
+        xSemaphoreGive(mutex_uart_tx);
+    }
+}
+
+static void saidas(int a, int b, int c, int d) {
+    gpio_put(IN1, a);
+    gpio_put(IN2, b);
+    gpio_put(IN3, c);
+    gpio_put(IN4, d);
+    movimento_ativo = (a || b || c || d);
+    gpio_put(PICO_DEFAULT_LED_PIN, movimento_ativo);
+}
+
+static void parar(void) {
+    saidas(0, 0, 0, 0);
+    movimento = 'S';
+    movimento_pendente = 'S';
+}
+
+static void ajustar_pwm(int esquerda, int direita) {
+    velocidade_esq = esquerda;
+    velocidade_dir = direita;
+    pwm_set_gpio_level(ENA, (uint16_t)(esquerda * 10));
+    pwm_set_gpio_level(ENB, (uint16_t)(direita * 10));
+}
+
+static void iniciar_pwm(void) {
+    gpio_set_function(ENA, GPIO_FUNC_PWM);
+    gpio_set_function(ENB, GPIO_FUNC_PWM);
+
+    // GP6 e GP7 compartilham o mesmo slice PWM.
+    uint slice = pwm_gpio_to_slice_num(ENA);
+    pwm_config cfg = pwm_get_default_config();
+    pwm_config_set_clkdiv(&cfg, 125.0f);
+    pwm_config_set_wrap(&cfg, PWM_WRAP);
+    pwm_init(slice, &cfg, true);
+    ajustar_pwm(0, 0);
+}
+
+static void aplicar_direcao(char novo) {
+    switch (novo) {
+        case 'L': saidas(1, 0, 1, 0); break;
+        case 'R': saidas(0, 1, 0, 1); break;
+        case 'F': saidas(0, 1, 1, 0); break;
+        case 'B': saidas(1, 0, 0, 1); break;
+        default: parar(); return;
+    }
+    movimento = novo;
+}
+
+static void receber_movimento(char novo) {
+    if (novo == 'S') {
+        parar();
+        return;
+    }
+
+    if (novo != 'F' && novo != 'B' && novo != 'L' && novo != 'R') {
+        parar();
+        return;
+    }
+
+    if (!pwm_configurado) {
+        parar();
+        return;
+    }
+
+    // Somente F/B/L/R validos renovam o watchdog.
+    ultimo_movimento_tick = xTaskGetTickCount();
+
+    if (novo == movimento && movimento_ativo) return;
+    if (novo == movimento_pendente) return;
+
+    // Interrompe a ponte H por 10 ms antes da troca de direcao.
+    // Nao bloqueia a tarefa por sleep_ms(10): a pausa e nao bloqueante.
+    parar();
+    movimento_pendente = novo;
+    instante_liberacao = xTaskGetTickCount() + pdMS_TO_TICKS(PAUSA_INVERSAO_MS);
+}
+
+static void processar(const char *cmd) {
+    if (strncmp(cmd, "PWM:", 4) == 0) {
+        char *fim = NULL;
+        long valor = strtol(cmd + 4, &fim, 10);
+        if (fim == cmd + 4 || *fim != '\0' || valor < 0 || valor > 100) {
+            parar();
+            responder_uart("ERRO_PWM\n");
+            return;
+        }
+        // PWM define os dois canais por igual, inclusive apos VEL.
+        ajustar_pwm((int)valor, (int)valor);
+        pwm_configurado = true;
+        responder_uart("OK_PWM\n");
+        return;
+    }
+
+    if (strncmp(cmd, "VEL:", 4) == 0) {
+        int esq = 0, dir = 0;
+        char extra;
+        if (sscanf(cmd, "VEL:%d,%d%c", &esq, &dir, &extra) != 2 ||
+            esq < 0 || esq > 100 || dir < 0 || dir > 100 || !pwm_configurado) {
+            parar();
+            responder_uart("ERRO_VEL\n");
+            return;
+        }
+        ajustar_pwm(esq, dir);
+        // VEL sozinho nao renova o watchdog.
+        return;
+    }
+
+    if (strlen(cmd) == 1) {
+        receber_movimento(cmd[0]);
+    } else {
+        parar();
+        responder_uart("ERRO\n");
+    }
+}
+
+static void receber_uart_sem_bloqueio(void) {
+    while (uart_is_readable(UART_ID)) {
+        char c = (char)uart_getc(UART_ID);
+        if (c == '\n') {
+            if (!descartar_linha) {
+                linha[indice_linha] = '\0';
+                processar(linha);
+            }
+            indice_linha = 0;
+            descartar_linha = false;
+        } else if (c != '\r' && !descartar_linha) {
+            if (indice_linha < BUFFER_SIZE - 1) {
+                linha[indice_linha++] = c;
+            } else {
+                indice_linha = 0;
+                descartar_linha = true;
+                parar();
+            }
+        }
+    }
+}
+
+static void tarefa_controle(void *parametro) {
+    (void)parametro;
+    TickType_t ultimo_despertar = xTaskGetTickCount();
+    ultimo_movimento_tick = ultimo_despertar;
+
+    for (;;) {
+        receber_uart_sem_bloqueio();
+        TickType_t agora = xTaskGetTickCount();
+
+        if ((movimento_ativo || movimento_pendente != 'S') &&
+            (TickType_t)(agora - ultimo_movimento_tick) > pdMS_TO_TICKS(TIMEOUT_MOVIMENTO_MS)) {
+            parar();
+        }
+
+        if (movimento_pendente != 'S' &&
+            (int32_t)(agora - instante_liberacao) >= 0) {
+            char novo = movimento_pendente;
+            movimento_pendente = 'S';
+            aplicar_direcao(novo);
+        }
+
+        vTaskDelayUntil(&ultimo_despertar, pdMS_TO_TICKS(PERIODO_MOTORES_MS));
+    }
+}
+
+static float ler_bateria(void) {
+    uint32_t soma = 0;
+    adc_select_input(ADC_CANAL);
+    for (int i = 0; i < 16; i++) {
+        soma += adc_read();
+        sleep_us(100);
+    }
+    return ((soma / 16.0f) / 4095.0f) * 3.3f * FATOR_DIVISOR;
+}
+
+static void tarefa_bateria(void *parametro) {
+    (void)parametro;
+    TickType_t ultimo_despertar = xTaskGetTickCount();
+    char mensagem[32];
+    for (;;) {
+        vTaskDelayUntil(&ultimo_despertar, pdMS_TO_TICKS(PERIODO_BATERIA_MS));
+        float tensao = ler_bateria();
+        snprintf(mensagem, sizeof(mensagem), "BAT:%.2f\n", tensao);
+        responder_uart(mensagem);
+    }
+}
+
+int main(void) {
+    stdio_init_all();
+
+    const uint pinos[] = {IN1, IN2, IN3, IN4};
+    for (int i = 0; i < 4; ++i) {
+        gpio_init(pinos[i]);
+        gpio_set_dir(pinos[i], GPIO_OUT);
+        gpio_put(pinos[i], 0);
+    }
+    gpio_init(PICO_DEFAULT_LED_PIN);
+    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
+    gpio_put(PICO_DEFAULT_LED_PIN, 0);
+
+    uart_init(UART_ID, BAUD_RATE);
+    gpio_set_function(UART_TX, GPIO_FUNC_UART);
+    gpio_set_function(UART_RX, GPIO_FUNC_UART);
+    adc_init();
+    adc_gpio_init(ADC_PIN);
+    iniciar_pwm();
+    parar();
+
+    mutex_uart_tx = xSemaphoreCreateMutex();
+    if (mutex_uart_tx == NULL) {
+        for (;;) { tight_loop_contents(); }
+    }
+
+    // Pilhas em palavras (StackType_t), nao em bytes.
+    BaseType_t a = xTaskCreate(
+        tarefa_controle, "Motores_UART", 1024, NULL, PRIORIDADE_MOTORES, NULL
+    );
+    BaseType_t b = xTaskCreate(
+        tarefa_bateria, "Bateria", 768, NULL, PRIORIDADE_BATERIA, NULL
+    );
+    if (a != pdPASS || b != pdPASS) {
+        parar();
+        for (;;) { tight_loop_contents(); }
+    }
+
+    vTaskStartScheduler();
+    parar();
+    for (;;) { tight_loop_contents(); }
+}
