@@ -50,11 +50,7 @@ Resposta do sistema nos motores das rodas
 
 <img width="211" height="204" alt="image" src="https://github.com/user-attachments/assets/ed0c228e-058a-49b1-8816-8157d1fce5a7" />
 
-## Pista
 
-<img width="760" height="471" alt="WhatsApp Image 2026-12-06 at 23 54 51" src="https://github.com/user-attachments/assets/395b9b5d-2f2b-4485-9243-4b8a991ac522" />
-
-<img width="339" height="615" alt="WhatsApp Image 2026-12-06 at 23 54 51 (1)" src="https://github.com/user-attachments/assets/a4452c37-249b-48c8-adba-670ed6f2e1e0" />
 
 
 ## Principio de funcionamento 
@@ -88,6 +84,11 @@ aceleração e desaceleração do carrinho.
 <img width="1035" height="347" alt="WhatsApp Image 2026-12-06 at 23 54 08 (2)" src="https://github.com/user-attachments/assets/53cb170f-4d00-43a0-9825-8efef14f7d10" />
 
 
+## Pista
+
+<img width="760" height="471" alt="WhatsApp Image 2026-12-06 at 23 54 51" src="https://github.com/user-attachments/assets/395b9b5d-2f2b-4485-9243-4b8a991ac522" />
+
+<img width="339" height="615" alt="WhatsApp Image 2026-12-06 at 23 54 51 (1)" src="https://github.com/user-attachments/assets/a4452c37-249b-48c8-adba-670ed6f2e1e0" />
 
 ## Diagramas
 
